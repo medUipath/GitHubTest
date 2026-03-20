@@ -10,11 +10,10 @@ const getRandomLetters = async (length) => {
   return result
 }
 
-const getRandomNumber = async (min, max, decimal = 0) => {
-  const raw = Math.random() * (max - min) + min
-  const factor = 10 ** decimal
-  return Math.round(raw * factor) / factor
+const getRandomNumber = async () => {
+    return Date.now()
 }
+
 
 module.exports = {
   getRandomLetters,

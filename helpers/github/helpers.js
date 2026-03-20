@@ -1,87 +1,106 @@
 const hlpPW = require('../pw/helpers.js')
 
-// These helpers intentionally target the candidate's own temporary GitHub repository.
-const getRequiredEnv = (name) => {
-  const value = process.env[name]
+const { expect } = require('@playwright/test')
 
-  if (!value) throw new Error(`Missing required env var: ${name}`)
+const OWNER = process.env.GITHUB_OWNER
+const REPO = process.env.GITHUB_REPO
+const TOKEN = process.env.GITHUB_TOKEN
+const API_BASE_URL = 'https://api.github.com'
 
-  return value
-}
-
-const getRepoContext = () => ({
-  owner: getRequiredEnv('GITHUB_OWNER'),
-  repo: getRequiredEnv('GITHUB_REPO'),
-})
-
-const getAuthHeaders = () => ({
-  Accept: 'application/vnd.github+json',
-  Authorization: `Bearer ${getRequiredEnv('GITHUB_TOKEN')}`,
-  'X-GitHub-Api-Version': '2026-03-10',
-})
-
-const _getIssuePayload = async (data = {}) => {
-  const suffix = await hlpPW.getRandomLetters(8)
-
+function getHeaders() {
   return {
-    title: data.title || `Playwright issue ${suffix}`,
-    body: data.body || `Playwright body ${suffix}`,
+    Accept: 'application/vnd.github+json',
+    Authorization: `Bearer ${TOKEN}`,
+    'X-GitHub-Api-Version': '2022-11-28',
   }
 }
 
-const _getIssueCreated = async (request, data = {}) => {
-  void request
-  void data
+function getRepoPath() {
+  if (!OWNER || !REPO || !TOKEN) {
+    throw new Error('Missing required GitHub environment variables: GITHUB_OWNER, GITHUB_REPO, GITHUB_TOKEN')
+  }
 
-  throw new Error('TODO: implement _getIssueCreated using POST /repos/{owner}/{repo}/issues on your own temporary repository')
+  return `/repos/${OWNER}/${REPO}`
 }
 
-const _getIssueData = async (request, issueNumber) => {
-  void request
-  void issueNumber
-
-  throw new Error('TODO: implement _getIssueData using GET /repos/{owner}/{repo}/issues/{issue_number} on your own temporary repository')
+async function parseJson(response) {
+  const text = await response.text()
+  return text ? JSON.parse(text) : {}
 }
 
-const _updateIssue = async (request, issueNumber, data) => {
-  void request
-  void issueNumber
-  void data
+async function _getIssueCreated(request, data) {
+  const response = await request.post(`${API_BASE_URL}${getRepoPath()}/issues`, {
+    headers: getHeaders(),
+    data,
+  })
 
-  throw new Error('TODO: implement _updateIssue using PATCH /repos/{owner}/{repo}/issues/{issue_number}')
+  expect(response.ok()).toBeTruthy()
+
+  return await parseJson(response)
 }
 
-const _getIssueComments = async (request, issueNumber) => {
-  void request
-  void issueNumber
+async function _getIssueData(request, issueNumber) {
+  const response = await request.get(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}`, {
+    headers: getHeaders(),
+  })
 
-  throw new Error('TODO: implement _getIssueComments using GET /repos/{owner}/{repo}/issues/{issue_number}/comments')
+  expect(response.ok()).toBeTruthy()
+
+  return await parseJson(response)
 }
 
-const _addIssueComment = async (request, issueNumber, body) => {
-  void request
-  void issueNumber
-  void body
+async function _updateIssue(request, issueNumber, data) {
+  const response = await request.patch(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}`, {
+    headers: getHeaders(),
+    data,
+  })
 
-  throw new Error('TODO: implement _addIssueComment using POST /repos/{owner}/{repo}/issues/{issue_number}/comments')
+  expect(response.ok()).toBeTruthy()
+
+  return await parseJson(response)
 }
 
-const _closeIssue = async (request, issueNumber) => {
-  void request
-  void issueNumber
+async function _getIssueComments(request, issueNumber) {
+  const response = await request.get(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}/comments`, {
+    headers: getHeaders(),
+  })
 
-  throw new Error('TODO: implement _closeIssue using PATCH /repos/{owner}/{repo}/issues/{issue_number} with state=closed for cleanup')
+  expect(response.ok()).toBeTruthy()
+
+  return await parseJson(response)
+}
+
+async function _addIssueComment(request, issueNumber, body) {
+  const response = await request.post(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}/comments`, {
+    headers: getHeaders(),
+    data: { body },
+  })
+
+  expect(response.ok()).toBeTruthy()
+
+  return await parseJson(response)
+}
+
+async function _closeIssue(request, issueNumber) {
+  return await _updateIssue(request, issueNumber, { state: 'closed' })
+}
+
+async function _getRepoIssues(request) {
+  const response = await request.get(`${API_BASE_URL}${getRepoPath()}/issues?state=all&per_page=100`, {
+    headers: getHeaders(),
+  })
+
+  expect(response.ok()).toBeTruthy()
+
+  return await parseJson(response)
 }
 
 module.exports = {
-  getRequiredEnv,
-  getRepoContext,
-  getAuthHeaders,
-  _getIssuePayload,
   _getIssueCreated,
   _getIssueData,
   _updateIssue,
   _getIssueComments,
   _addIssueComment,
   _closeIssue,
+  _getRepoIssues,
 }

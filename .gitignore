@@ -4,6 +4,7 @@
 !.env.example
 storageState.json
 storage-state.json
+github-storage-state.json
 *.storageState.json
 *.storage-state.json
 node_modules/
