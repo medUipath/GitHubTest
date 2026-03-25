@@ -3,17 +3,16 @@
  * Import: const hlpPW = require('../../helpers/pw/helpers.js')
  */
 
-const getRandomLetters = async (length) => {
+function getRandomLetters(length) {
   const chars = 'abcdefghijklmnopqrstuvwxyz'
   let result = ''
   while (result.length < length) result += chars[Math.floor(Math.random() * chars.length)]
   return result
 }
 
-const getRandomNumber = async () => {
-    return Date.now()
+function getRandomNumber() {
+  return Date.now()
 }
-
 
 module.exports = {
   getRandomLetters,

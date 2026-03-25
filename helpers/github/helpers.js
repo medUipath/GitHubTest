@@ -28,7 +28,7 @@ async function parseJson(response) {
   return text ? JSON.parse(text) : {}
 }
 
-async function _getIssueCreated(request, data) {
+async function createIssue(request, data) {
   const response = await request.post(`${API_BASE_URL}${getRepoPath()}/issues`, {
     headers: getHeaders(),
     data,
@@ -39,7 +39,7 @@ async function _getIssueCreated(request, data) {
   return await parseJson(response)
 }
 
-async function _getIssueData(request, issueNumber) {
+async function getIssueData(request, issueNumber) {
   const response = await request.get(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}`, {
     headers: getHeaders(),
   })
@@ -49,7 +49,7 @@ async function _getIssueData(request, issueNumber) {
   return await parseJson(response)
 }
 
-async function _updateIssue(request, issueNumber, data) {
+async function updateIssue(request, issueNumber, data) {
   const response = await request.patch(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}`, {
     headers: getHeaders(),
     data,
@@ -60,7 +60,7 @@ async function _updateIssue(request, issueNumber, data) {
   return await parseJson(response)
 }
 
-async function _getIssueComments(request, issueNumber) {
+async function getIssueComments(request, issueNumber) {
   const response = await request.get(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}/comments`, {
     headers: getHeaders(),
   })
@@ -70,7 +70,7 @@ async function _getIssueComments(request, issueNumber) {
   return await parseJson(response)
 }
 
-async function _addIssueComment(request, issueNumber, body) {
+async function addIssueComment(request, issueNumber, body) {
   const response = await request.post(`${API_BASE_URL}${getRepoPath()}/issues/${issueNumber}/comments`, {
     headers: getHeaders(),
     data: { body },
@@ -81,11 +81,22 @@ async function _addIssueComment(request, issueNumber, body) {
   return await parseJson(response)
 }
 
-async function _closeIssue(request, issueNumber) {
-  return await _updateIssue(request, issueNumber, { state: 'closed' })
+async function editIssueComment(request, commentId, body) {
+  const response = await request.patch(`${API_BASE_URL}${getRepoPath()}/issues/comments/${commentId}`, {
+    headers: getHeaders(),
+    data: { body },
+  })
+
+  expect(response.ok()).toBeTruthy()
+
+  return await parseJson(response)
 }
 
-async function _getRepoIssues(request) {
+async function closeIssue(request, issueNumber) {
+  return await updateIssue(request, issueNumber, { state: 'closed' })
+}
+
+async function getRepoIssues(request) {
   const response = await request.get(`${API_BASE_URL}${getRepoPath()}/issues?state=all&per_page=100`, {
     headers: getHeaders(),
   })
@@ -96,11 +107,12 @@ async function _getRepoIssues(request) {
 }
 
 module.exports = {
-  _getIssueCreated,
-  _getIssueData,
-  _updateIssue,
-  _getIssueComments,
-  _addIssueComment,
-  _closeIssue,
-  _getRepoIssues,
+  createIssue,
+  getIssueData,
+  updateIssue,
+  getIssueComments,
+  addIssueComment,
+  editIssueComment,
+  closeIssue,
+  getRepoIssues,
 }

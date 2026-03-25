@@ -1,5 +1,5 @@
 {
-  "name": "venguard-itw",
+  "name": "GithubTest_auto",
   "version": "1.0.0",
   "scripts": {
     "run": "npx playwright test",
